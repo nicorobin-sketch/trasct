@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ escritorio }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {% if user %}
+  <div class="topbar">
+    <div class="brand">
+      <img src="/static/logo.png" alt="logo">
+      <span class="brand-text">{{ escritorio }}</span>
+    </div>
+    <nav>
+      <a href="/">Audiências</a>
+      {% if user.is_admin %}<a href="/usuarios">Usuários</a>{% endif %}
+      <a href="/logout">Sair ({{ user.name }})</a>
+    </nav>
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+  <footer>Sistema interno &middot; {{ escritorio }}</footer>
+</body>
+</html>

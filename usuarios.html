@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <h2 style="margin-top:0;">Usuários do sistema</h2>
+
+  {% if request.query_params.get('erro') %}
+  <div class="error">{{ request.query_params.get('erro') }}</div>
+  {% endif %}
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th></th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ "Administrador" if u.is_admin else "Usuário" }}</td>
+          <td>
+            {% if u.id != user.id %}
+            <form method="post" action="/usuarios/{{ u.id }}/excluir" onsubmit="return confirm('Excluir este usuário?')">
+              <button type="submit" class="btn-danger">Excluir</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;border:none;padding:0;">Adicionar novo usuário</h2>
+    <form method="post" action="/usuarios">
+      <div class="row">
+        <div>
+          <label>Nome</label>
+          <input type="text" name="name" required>
+        </div>
+        <div>
+          <label>E-mail</label>
+          <input type="email" name="email" required>
+        </div>
+        <div>
+          <label>Senha provisória</label>
+          <input type="password" name="password" required>
+        </div>
+      </div>
+      <label style="display:flex; align-items:center; gap:8px; margin-top:14px;">
+        <input type="checkbox" name="is_admin" style="width:auto;"> É administrador (pode gerenciar usuários)
+      </label>
+      <div style="margin-top:16px;">
+        <button type="submit">Adicionar usuário</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+
+  <div class="card">
+    <h2 style="margin-top:0;border:none;padding:0;">Nova audiência</h2>
+    <form method="post" action="/upload" enctype="multipart/form-data">
+      <div class="row">
+        <div>
+          <label>Título / Nome da audiência *</label>
+          <input type="text" name="title" required placeholder="Ex: Audiência de Instrução - Processo 0001234-56">
+        </div>
+        <div>
+          <label>Processo / Cliente (opcional)</label>
+          <input type="text" name="reference" placeholder="Ex: 0001234-56.2026.8.26.0100">
+        </div>
+        <div>
+          <label>Data da audiência</label>
+          <input type="date" name="hearing_date">
+        </div>
+      </div>
+      <label>Arquivo de vídeo *</label>
+      <input type="file" name="video" accept="video/*" required>
+      <p class="muted">A transcrição é feita automaticamente após o envio. Vídeos longos podem levar alguns minutos para processar.</p>
+      <button type="submit">Enviar e transcrever</button>
+    </form>
+  </div>
+
+  <h2>Histórico de audiências</h2>
+  <form method="get" action="/" class="search-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por título ou processo/cliente...">
+    <button type="submit" class="btn-secondary">Buscar</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr><th>Título</th><th>Processo/Cliente</th><th>Data</th><th>Status</th><th>Enviado em</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for h in hearings %}
+      <tr>
+        <td><a href="/audiencias/{{ h.id }}">{{ h.title }}</a></td>
+        <td>{{ h.reference or "-" }}</td>
+        <td>{{ h.hearing_date or "-" }}</td>
+        <td><span class="badge badge-{{ h.status }}">{{ h.status }}</span></td>
+        <td class="muted">{{ h.created_at.strftime("%d/%m/%Y %H:%M") }}</td>
+        <td><a href="/audiencias/{{ h.id }}" class="btn btn-secondary">Abrir</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">Nenhuma audiência cadastrada ainda.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

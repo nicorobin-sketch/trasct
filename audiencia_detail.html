@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <p><a href="/">&larr; Voltar ao histórico</a></p>
+
+  {% if request.query_params.get('salvo') %}
+  <div class="success">Alterações salvas com sucesso.</div>
+  {% endif %}
+
+  {% if h.status == 'processando' %}
+  <div class="card" id="processando-card">
+    <h2 style="margin-top:0;border:none;padding:0;">Transcrevendo áudio...</h2>
+    <p class="muted">Isso pode levar alguns minutos, dependendo da duração do vídeo. Esta página atualiza sozinha.</p>
+  </div>
+  <script>
+    setInterval(async () => {
+      const r = await fetch("/audiencias/{{ h.id }}/status");
+      const data = await r.json();
+      if (data.status !== "processando") { window.location.reload(); }
+    }, 5000);
+  </script>
+  {% elif h.status == 'erro' %}
+  <div class="card">
+    <div class="error">Ocorreu um erro ao transcrever este vídeo: {{ h.error_message }}</div>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/audiencias/{{ h.id }}/salvar">
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Título</label>
+          <input type="text" name="title" value="{{ h.title }}" required>
+        </div>
+        <div>
+          <label>Processo / Cliente</label>
+          <input type="text" name="reference" value="{{ h.reference or '' }}">
+        </div>
+        <div>
+          <label>Data</label>
+          <input type="date" name="hearing_date" value="{{ h.hearing_date or '' }}">
+        </div>
+      </div>
+      <label>Texto transcrito (edite se necessário)</label>
+      <textarea name="transcript" rows="20" placeholder="A transcrição aparecerá aqui...">{{ h.transcript or '' }}</textarea>
+
+      <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+        <button type="submit">Salvar alterações</button>
+        {% if h.status == 'concluida' %}
+        <a href="/audiencias/{{ h.id }}/download" class="btn btn-secondary">Baixar em Word (.docx)</a>
+        {% endif %}
+        <a href="/audiencias/{{ h.id }}/excluir" class="btn btn-danger" onclick="return confirmarExclusao(event)">Excluir</a>
+      </div>
+    </div>
+  </form>
+
+  <form id="form-excluir" method="post" action="/audiencias/{{ h.id }}/excluir" style="display:none;"></form>
+  <script>
+    function confirmarExclusao(ev) {
+      ev.preventDefault();
+      if (confirm("Tem certeza que deseja excluir esta audiência? Essa ação não pode ser desfeita.")) {
+        document.getElementById("form-excluir").submit();
+      }
+      return false;
+    }
+  </script>
+</div>
+{% endblock %}
